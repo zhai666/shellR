@@ -1,0 +1,17 @@
+# Rust / Tauri 构建产物
+src-tauri/target/
+
+# Node
+node_modules/
+
+# 临时与工具目录
+.tmp/
+.trae-html-share-packages/
+.screenshots/
+
+# 系统文件
+Thumbs.db
+desktop.ini
+
+# 打包好的安装包（通过 GitHub Releases 分发，不入库）
+*.exe
