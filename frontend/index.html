@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>shellR</title>
+  <link rel="stylesheet" href="vendor/xterm.css" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="app">
+    <aside id="sidebar" class="sidebar">
+      <div class="sidebar-header">
+        <span class="sidebar-title">连接</span>
+        <div class="sidebar-actions">
+          <button id="btn-theme" class="icon-btn" title="切换主题"></button>
+          <button id="btn-new-folder" class="icon-btn" title="新建文件夹" data-icon="folder">+</button>
+          <button id="btn-new-conn" class="icon-btn" title="新建连接" data-icon="plus"></button>
+        </div>
+      </div>
+      <input id="conn-search" class="conn-search" type="text" placeholder="搜索连接..." />
+      <div id="conn-tree" class="conn-tree"></div>
+      <div class="sidebar-footer">
+        <div class="sidebar-footer-title">快速连接</div>
+        <div id="quick-list" class="quick-list"></div>
+      </div>
+    </aside>
+    <div id="sidebar-resizer" class="resizer-v"></div>
+
+    <main class="main-area">
+      <div id="tab-bar" class="tab-bar">
+        <div id="tabs" class="tabs"></div>
+        <button id="btn-new-tab" class="icon-btn" title="新标签页">＋</button>
+      </div>
+
+      <div id="tab-content" class="tab-content">
+        <div id="home-view" class="home-view">
+          <div class="home-empty">
+            <div class="home-logo">shellR</div>
+            <div class="home-tip">从左侧选择或新建一个 SSH 连接开始</div>
+          </div>
+        </div>
+        <div id="session-view" class="session-view" style="display:none">
+          <div id="terminal-container" class="terminal-container"></div>
+          <div id="cmd-bar" class="cmd-bar">
+            <input id="cmd-input" class="cmd-input" type="text"
+              placeholder="命令输入（Enter 发送，Alt+↑ 历史，Tab 补全，Esc 清空）" />
+            <button id="cmd-history-btn" class="icon-btn" title="历史" data-icon="clock"></button>
+            <button id="cmd-send-btn" class="icon-btn" title="发送" data-icon="send"></button>
+          </div>
+          <div id="bottom-resizer" class="resizer-h"></div>
+          <div id="bottom-panel" class="bottom-panel">
+            <div class="bottom-tabs">
+              <button class="bottom-tab active" data-btab="files">文件</button>
+              <button class="bottom-tab" data-btab="commands">命令</button>
+              <span class="bottom-spacer"></span>
+              <button id="btn-toggle-bottom" class="icon-btn" title="收起/展开" data-icon="chevronDown"></button>
+            </div>
+            <div id="panel-files" class="bottom-content">
+              <div class="file-toolbar">
+                <button id="file-up" class="icon-btn" title="上级" data-icon="arrowLeft"></button>
+                <button id="file-refresh" class="icon-btn" title="刷新" data-icon="refresh"></button>
+                <input id="file-path" class="file-path" type="text" placeholder="/root" />
+                <button id="file-goto" class="icon-btn" title="跳转" data-icon="goto"></button>
+                <span class="toolbar-sep"></span>
+                <button id="file-upload" class="icon-btn" title="上传" data-icon="arrowUp"></button>
+                <button id="file-download" class="icon-btn" title="下载" data-icon="arrowDown"></button>
+                <button id="file-mkdir" class="icon-btn" title="新建文件夹" data-icon="folder">+</button>
+                <button id="file-rename" class="icon-btn" title="重命名" data-icon="pencil"></button>
+                <button id="file-delete" class="icon-btn" title="删除" data-icon="trash"></button>
+                <button id="file-chmod" class="icon-btn" title="权限" data-icon="lock"></button>
+                <label class="show-hidden-label"><input type="checkbox" id="file-show-hidden" />隐藏文件</label>
+              </div>
+              <div class="file-body">
+                <div class="file-list-wrap">
+                  <table class="file-table">
+                    <thead>
+                      <tr>
+                        <th data-sort="name" class="sortable">文件名</th>
+                        <th data-sort="size" class="sortable">大小</th>
+                        <th data-sort="modified" class="sortable">修改时间</th>
+                        <th>权限</th>
+                        <th>用户/组</th>
+                      </tr>
+                    </thead>
+                    <tbody id="file-tbody"></tbody>
+                  </table>
+                </div>
+              </div>
+              <div id="file-status" class="file-status">就绪</div>
+            </div>
+            <div id="panel-commands" class="bottom-content" style="display:none">
+              <div class="quickcmd-toolbar">
+                <button id="qc-new-group" class="icon-btn" title="新建分组" data-icon="folder">组</button>
+                <button id="qc-new-cmd" class="icon-btn" title="新建命令" data-icon="plus">命令</button>
+                <input id="qc-search" class="qc-search" type="text" placeholder="搜索命令..." />
+              </div>
+              <div id="qc-list" class="qc-list"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="transfer-bar" class="transfer-bar" style="display:none"></div>
+    </main>
+    <div id="monitor-resizer" class="resizer-v"></div>
+
+    <aside id="monitor" class="monitor">
+      <div class="monitor-header">
+        <span id="mon-status-dot" class="status-dot off"></span>
+        <span id="mon-ip" class="mon-ip">-</span>
+        <button id="mon-copy-ip" class="icon-btn" title="复制 IP" data-icon="copy"></button>
+        <button id="mon-sysinfo" class="icon-btn" title="系统信息" data-icon="info"></button>
+      </div>
+      <div class="monitor-basic">
+        <div class="mon-row"><span>运行</span><span id="mon-uptime">-</span></div>
+        <div class="mon-row"><span>负载</span><span id="mon-load">-</span></div>
+      </div>
+      <div class="mon-gauge">
+        <div class="mon-gauge-row">
+          <span class="mon-label">CPU</span>
+          <div class="mon-bar"><div id="mon-cpu-bar" class="mon-bar-fill" style="width:0%"></div></div>
+          <span id="mon-cpu-val" class="mon-val">0%</span>
+        </div>
+        <div class="mon-gauge-row">
+          <span class="mon-label">内存</span>
+          <div class="mon-bar"><div id="mon-mem-bar" class="mon-bar-fill" style="width:0%"></div></div>
+          <span id="mon-mem-val" class="mon-val">0%</span>
+        </div>
+        <div class="mon-gauge-row">
+          <span class="mon-label">交换</span>
+          <div class="mon-bar"><div id="mon-swap-bar" class="mon-bar-fill" style="width:0%"></div></div>
+          <span id="mon-swap-val" class="mon-val">0%</span>
+        </div>
+      </div>
+      <div class="mon-tabs">
+        <button class="mon-tab active" data-mtab="chart">图表</button>
+        <button class="mon-tab" data-mtab="proc">进程</button>
+        <button class="mon-tab" data-mtab="net">网络</button>
+      </div>
+      <div class="monitor-body">
+        <div id="mon-chart" class="mon-chart">
+          <canvas id="chart-cpu" class="chart-canvas"></canvas>
+          <canvas id="chart-mem" class="chart-canvas"></canvas>
+          <canvas id="chart-net" class="chart-canvas"></canvas>
+        </div>
+        <div id="mon-proc" class="mon-proc" style="display:none">
+          <input id="proc-search" class="proc-search" type="text" placeholder="搜索进程..." />
+          <div class="proc-list-wrap">
+            <table class="proc-table">
+              <thead><tr><th>PID</th><th>用户</th><th>CPU%</th><th>内存%</th><th>命令</th><th></th></tr></thead>
+              <tbody id="proc-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+        <div id="mon-net" class="mon-net" style="display:none">
+          <div class="net-section-title">监听端口</div>
+          <div class="net-list-wrap"><table class="net-table"><thead><tr><th>协议</th><th>本地地址</th><th>状态</th><th>进程</th></tr></thead><tbody id="port-tbody"></tbody></table></div>
+          <div class="net-section-title">连接</div>
+          <div class="net-list-wrap"><table class="net-table"><thead><tr><th>协议</th><th>本地</th><th>远程</th><th>状态</th></tr></thead><tbody id="conn-tbody"></tbody></table></div>
+        </div>
+      </div>
+      <div class="monitor-disk">
+        <div class="net-section-title">磁盘</div>
+        <div class="disk-list-wrap">
+          <table class="disk-table">
+            <thead><tr><th>路径</th><th>可用/大小</th><th>使用率</th></tr></thead>
+            <tbody id="disk-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <div id="modal-root"></div>
+  <div id="toast-root" class="toast-root"></div>
+  <div id="context-menu" class="context-menu" style="display:none"></div>
+
+  <script src="vendor/xterm.js"></script>
+  <script src="vendor/addon-fit.js"></script>
+  <script src="vendor/addon-search.js"></script>
+  <script src="vendor/addon-web-links.js"></script>
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
