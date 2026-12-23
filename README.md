@@ -2,6 +2,8 @@
 
 一个SSH 运维客户端，基于 [Tauri v2](https://tauri.app) + Rust + [xterm.js](https://xtermjs.org) 构建，体积小、启动快。支持 SSH 终端、SFTP 文件管理和服务器资源监控。
 
+![shellR 截图](assets/screenshot.png)
+
 ## 功能
 
 ### 连接管理
