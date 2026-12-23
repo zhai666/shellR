@@ -13,5 +13,6 @@ node_modules/
 Thumbs.db
 desktop.ini
 
-# 打包好的安装包（体积大，可按需改为纳入版本管理）
+# 打包好的安装包（shellR 安装包需要纳入版本管理）
 *.exe
+!shellR_0.1.0_x64-setup.exe
